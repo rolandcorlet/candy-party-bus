@@ -50,7 +50,13 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 <p style="margin: 28px 0 0; color: #C9B8E0; font-size: 15px"><span style="color: #FFD23F">★★★★★</span> [4.9] on Google · [120] reviews · Open 24/7</p>
 </div>
 <div style="flex: 1 1 420px; min-width: 0; position: relative; display: flex; justify-content: center">
-<video src="assets/hero-loop.mp4" poster="assets/hero-poster.jpg" autoplay muted loop playsinline aria-label="Inside the Candy bus at night: lasers, lights and a full dance floor" style="width: 100%; max-width: 440px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; background: #2A1247; display: block"></video>
+<div style="position: relative; width: 100%; max-width: 440px">
+<video src="assets/hero-loop.mp4" poster="assets/hero-poster.jpg" id="heroVideo" autoplay muted playsinline aria-label="Inside the Candy bus at night: lasers, lights and a full dance floor" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; background: #2A1247; display: block"></video>
+<button type="button" id="soundBtn" aria-pressed="false" style="position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: rgba(18,6,31,0.82); color: #FFF7FB; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="soundWaves" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" style="display:none"/><path id="soundX" d="m16 9 6 6m0-6-6 6"/></svg>
+<span id="soundLabel">Sound on</span>
+</button>
+</div>
 <img src="assets/toy-bus.webp" alt="Illustration of the silver Candy bus parked under pink pine trees" style="position: absolute; left: 0; bottom: -40px; width: 36%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 20px; border: 3px solid #FF3EA5">
 </div>
 </div>
@@ -186,5 +192,41 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 </footer>
 
 </div>
+<script>
+(function () {
+  var v = document.getElementById('heroVideo');
+  var btn = document.getElementById('soundBtn');
+  var label = document.getElementById('soundLabel');
+  var waves = document.getElementById('soundWaves');
+  var cross = document.getElementById('soundX');
+  var MAX_SOUND_PLAYS = 4;
+  var plays = 1;
+  function show(soundOn) {
+    btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    label.textContent = soundOn ? 'Mute' : 'Sound on';
+    waves.style.display = soundOn ? '' : 'none';
+    cross.style.display = soundOn ? 'none' : '';
+  }
+  function setSound(on) { v.muted = !on; show(on); }
+  // Count each full play; after the 4th, carry on looping silently.
+  v.addEventListener('ended', function () {
+    plays += 1;
+    if (plays > MAX_SOUND_PLAYS && !v.muted) setSound(false);
+    v.currentTime = 0;
+    v.play();
+  });
+  btn.addEventListener('click', function () {
+    if (v.muted) { plays = 1; v.currentTime = 0; setSound(true); v.play(); }
+    else setSound(false);
+  });
+  // Try to start with sound. Most browsers block this until the visitor taps,
+  // so fall back to muted with the "Sound on" button showing.
+  v.muted = false;
+  var p = v.play();
+  if (p && p.then) {
+    p.then(function () { show(true); }).catch(function () { v.muted = true; show(false); v.play(); });
+  }
+})();
+</script>
 </body>
 </html>
